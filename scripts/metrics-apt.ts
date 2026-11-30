@@ -7,7 +7,7 @@
  */
 import { regionJeonseRatios, regionTurnover, position, valuesOf } from '../src/lib/region-metrics';
 import { regionLabel } from '../src/data/regions';
-import { fetchAllPaged, serverClient } from '../src/lib/supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from '../src/lib/supabase';
 import { loadEnv } from './env';
 
 loadEnv();
@@ -21,7 +21,7 @@ async function main() {
   const db = serverClient();
   const rows = await fetchAllPaged<{ apt_seq: string; apt_nm: string }>(
     () => db.from('apt_trade').select('apt_seq, apt_nm').eq('lawd_cd', code).gte('deal_ym', '202508'),
-    { label: '단지명 조회' },
+    { order: PAGE_ORDER.dealDate, label: '단지명 조회' },
   );
   const seqOf = new Map<string, string>();
   for (const r of rows) if (!seqOf.has(r.apt_nm)) seqOf.set(r.apt_nm, r.apt_seq);

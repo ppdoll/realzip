@@ -1,6 +1,6 @@
 import { PYEONG, median, quantile } from './stats';
 import type { Trade } from './types';
-import { fetchAllPaged, serverClient } from './supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from './supabase';
 
 /**
  * ────────────────────────────────────────────────────────────────────────
@@ -88,7 +88,7 @@ export async function saveRegionIndex(rows: RegionIndexRow[]): Promise<number> {
 export async function indexedMonths(lawdCd: string): Promise<Set<string>> {
   const rows = await fetchAllPaged<{ deal_ym: string }>(
     () => serverClient().from('region_index').select('deal_ym').eq('lawd_cd', lawdCd),
-    { label: 'region_index 조회', hardLimit: 5_000 },
+    { order: PAGE_ORDER.logKey, label: 'region_index 조회', hardLimit: 5_000 },
   );
   return new Set(rows.map((r) => r.deal_ym));
 }
@@ -105,9 +105,9 @@ export async function loadRegionIndex(lawdCd: string): Promise<RegionIndexRow[]>
       serverClient()
         .from('region_index')
         .select('deal_ym, ppp_median, ppp_p25, ppp_p75, deals')
-        .eq('lawd_cd', lawdCd)
-        .order('deal_ym', { ascending: true }),
-    { label: 'region_index 조회', hardLimit: 5_000 },
+        .eq('lawd_cd', lawdCd),
+    // 정렬은 fetchAllPaged 가 건다 — lawd_cd 로 걸렀으니 logKey 순서가 곧 deal_ym 오름차순이다
+    { order: PAGE_ORDER.logKey, label: 'region_index 조회', hardLimit: 5_000 },
   );
   return rows.map((r) => ({
     lawdCd,

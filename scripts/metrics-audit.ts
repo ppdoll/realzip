@@ -26,7 +26,7 @@
 import { REGION_BY_CODE, regionLabel } from '../src/data/regions';
 import { regionJeonseRatios, regionTurnover } from '../src/lib/region-metrics';
 import { recentMonths } from '../src/lib/months';
-import { fetchAllPaged, serverClient } from '../src/lib/supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from '../src/lib/supabase';
 import { loadEnv } from './env';
 
 loadEnv();
@@ -54,7 +54,7 @@ async function auditRegion(code: string): Promise<{ findings: Finding[]; line: s
         .select('apt_seq, apt_nm')
         .eq('lawd_cd', code)
         .gte('deal_ym', from12),
-    { label: 'apt_trade 이름 조회' },
+    { order: PAGE_ORDER.dealDate, label: 'apt_trade 이름 조회' },
   );
   const nameOf = new Map<string, string>();
   for (const r of rows) if (!nameOf.has(r.apt_seq)) nameOf.set(r.apt_seq, r.apt_nm);
@@ -114,7 +114,7 @@ async function main() {
     // 매매를 담아둔 시군구만 본다 (ingest_log 에 기록이 있는 곳)
     const logs = await fetchAllPaged<{ lawd_cd: string }>(
       () => serverClient().from('ingest_log').select('lawd_cd'),
-      { label: 'ingest_log 조회' },
+      { order: PAGE_ORDER.logKey, label: 'ingest_log 조회' },
     );
     codes = [...new Set(logs.map((l) => l.lawd_cd))]
       .filter((c) => REGION_BY_CODE.has(c))

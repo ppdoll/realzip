@@ -68,6 +68,8 @@ const RATE_PICKS = [
 ];
 
 type TradeRow = {
+  /** 키셋 페이지 열 */
+  id: string;
   lawd_cd: string;
   apt_seq: string;
   apt_nm: string;
@@ -143,10 +145,10 @@ async function main() {
     () =>
       serverClient()
         .from('apt_trade')
-        .select('lawd_cd, apt_seq, apt_nm, umd_nm, deal_date, deal_ym, area, amount, floor')
+        .select('id, lawd_cd, apt_seq, apt_nm, umd_nm, deal_date, deal_ym, area, amount, floor')
         .in('deal_ym', months)
         .eq('canceled', false),
-    { label: '리포트용 거래 조회', hardLimit: 400_000 },
+    { order: 'id', label: '리포트용 거래 조회', hardLimit: 400_000 },
   );
   console.log(`· 거래 ${rows.length.toLocaleString('ko-KR')}행`);
 

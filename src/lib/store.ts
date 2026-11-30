@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { assertCanIngestNewRegion } from './capacity';
 import { fetchMonths, type MonthResult } from './molit';
-import { fetchAllPaged, isSupabaseConfigured, serverClient } from './supabase';
+import { fetchAllPaged, PAGE_ORDER, isSupabaseConfigured, serverClient } from './supabase';
 import { WINDOW_MONTHS } from './config';
 import { addMonths, monthRange, recentMonths, toYm } from './months';
 import type { Trade } from './types';
@@ -335,7 +335,7 @@ export async function regionsByStaleness(
   // 지역 × 월 이므로 지역이 늘면 1,000행을 넘는다 — 잘리면 크론이 일부 지역을 영구히 건너뛴다
   const data = await fetchAllPaged<{ lawd_cd: string; fetched_at: string }>(
     () => supabase().from('ingest_log').select('lawd_cd, fetched_at').in('deal_ym', months),
-    { label: 'ingest_log 조회' },
+    { order: PAGE_ORDER.logKey, label: 'ingest_log 조회' },
   );
 
   const oldest = new Map<string, number>();

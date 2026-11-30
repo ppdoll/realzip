@@ -12,7 +12,7 @@
  * 이미 있는 달은 건너뛴다. 최근 3개월은 신고가 계속 들어오므로 항상 다시 받는다.
  */
 import { REGION_BY_CODE, regionLabel, regionsBySido } from '../src/data/regions';
-import { fetchAllPaged, serverClient } from '../src/lib/supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from '../src/lib/supabase';
 import { fetchMonths } from '../src/lib/molit';
 import { addMonths, monthRange, recentMonths, toYm } from '../src/lib/months';
 import { indexedMonths, saveRegionIndex, summarizeMonths } from '../src/lib/region-index';
@@ -66,7 +66,7 @@ async function main() {
     // 아무것도 안 주면 이미 실거래를 담아둔 지역을 쓴다
     const logs = await fetchAllPaged<{ lawd_cd: string }>(
       () => serverClient().from('ingest_log').select('lawd_cd'),
-      { label: 'ingest_log 조회' },
+      { order: PAGE_ORDER.logKey, label: 'ingest_log 조회' },
     );
     targets = [...new Set(logs.map((l) => l.lawd_cd))].filter((c) => REGION_BY_CODE.has(c)).sort();
   }

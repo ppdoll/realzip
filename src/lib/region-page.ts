@@ -2,7 +2,7 @@ import { REGION_BY_CODE } from '@/data/regions';
 import { PYEONG, median, quantile } from './stats';
 import { recentMonths } from './months';
 import { loadRegionIndex, type RegionIndexRow } from './region-index';
-import { fetchAllPaged, serverClient } from './supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from './supabase';
 
 /**
  * ────────────────────────────────────────────────────────────────────────
@@ -70,7 +70,7 @@ export async function loadRegionPage(lawdCd: string): Promise<RegionPageData | n
         .eq('lawd_cd', lawdCd)
         .eq('canceled', false)
         .gte('deal_ym', from12),
-    { label: '지역 거래 조회', hardLimit: 100_000 },
+    { order: PAGE_ORDER.dealDate, label: '지역 거래 조회', hardLimit: 100_000 },
   );
   if (rows.length === 0) return null;
 
@@ -144,7 +144,7 @@ export async function loadRegionPage(lawdCd: string): Promise<RegionPageData | n
 export async function ingestedRegions(): Promise<string[]> {
   const rows = await fetchAllPaged<{ lawd_cd: string }>(
     () => serverClient().from('ingest_log').select('lawd_cd'),
-    { label: 'ingest_log 조회' },
+    { order: PAGE_ORDER.logKey, label: 'ingest_log 조회' },
   );
   return [...new Set(rows.map((r) => r.lawd_cd))].filter((c) => REGION_BY_CODE.has(c)).sort();
 }

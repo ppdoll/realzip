@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { REGION_BY_CODE } from '@/data/regions';
 import { storeMode } from '@/lib/store';
-import { fetchAllPaged, serverClient } from '@/lib/supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +19,7 @@ export async function GET() {
   try {
     const rows = await fetchAllPaged<{ lawd_cd: string }>(
       () => serverClient().from('ingest_log').select('lawd_cd'),
-      { label: 'ingest_log 조회' },
+      { order: PAGE_ORDER.logKey, label: 'ingest_log 조회' },
     );
     const codes = [...new Set(rows.map((r) => r.lawd_cd))]
       .filter((c) => REGION_BY_CODE.has(c))

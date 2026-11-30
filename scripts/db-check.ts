@@ -8,7 +8,7 @@
  */
 // 앱이 실제로 쓰는 클라이언트를 그대로 쓴다 (Realtime transport 처리 포함).
 // serverClient() 는 호출 시점에 환경변수를 읽으므로 정적 import 로 충분하다.
-import { classifyKey, fetchAllPaged, KEY_LABEL, serverClient } from '../src/lib/supabase';
+import { classifyKey, fetchAllPaged, PAGE_ORDER, KEY_LABEL, serverClient } from '../src/lib/supabase';
 import { WINDOW_MONTHS } from '../src/lib/config';
 import { recentMonths } from '../src/lib/months';
 import { regionLabel } from '../src/data/regions';
@@ -142,7 +142,7 @@ async function main() {
     try {
       data = await fetchAllPaged<{ lawd_cd: string; deal_ym: string; rows: number }>(
         () => db.from('ingest_log').select('lawd_cd, deal_ym, rows'),
-        { label: 'ingest_log 커버리지 조회' },
+        { order: PAGE_ORDER.logKey, label: 'ingest_log 커버리지 조회' },
       );
     } catch (e) {
       coverageError = e instanceof Error ? e.message : String(e);

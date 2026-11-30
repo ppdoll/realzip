@@ -3,7 +3,7 @@ import { buildRegionIndex } from './estimate';
 import { WINDOW_MONTHS } from './config';
 import { PYEONG, trimmedMedian } from './stats';
 import { recentMonths, toYm } from './months';
-import { fetchAllPaged, serverClient } from './supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from './supabase';
 import type { Trade } from './types';
 
 /**
@@ -82,17 +82,28 @@ export async function regionStatsFor(codes: string[]): Promise<Map<string, Regio
   const indexFrom = recentMonths(WINDOW_MONTHS, now)[0];
   const to = toYm(now);
 
-  const rows = await fetchAllPaged<Row>(
-    () =>
-      serverClient()
-        .from('apt_trade')
-        // apt_seq 는 가격지수(같은 단지·평형 비교)에, canceled 는 해제 거래 제외에 필요하다
-        .select('lawd_cd, apt_seq, deal_ym, area, amount, canceled')
-        .in('lawd_cd', missing)
-        .gte('deal_ym', indexFrom)
-        .lte('deal_ym', to),
-    { label: '지역 통계 조회' },
-  );
+  /*
+   * 지역마다 따로, 동시에 읽는다. `.in('lawd_cd', missing)` 한 번으로 읽으면 결과가
+   * 수만 행이라 offset 이 깊어진다 — 서울 구 6곳(36개월 53,859행) 실측 6.6초가
+   * 지역별 병렬로 1.9초가 됐다. 행 수는 같다.
+   */
+  const rows = (
+    await Promise.all(
+      missing.map((code) =>
+        fetchAllPaged<Row>(
+          () =>
+            serverClient()
+              .from('apt_trade')
+              // apt_seq 는 가격지수(같은 단지·평형 비교)에, canceled 는 해제 거래 제외에 필요하다
+              .select('lawd_cd, apt_seq, deal_ym, area, amount, canceled')
+              .eq('lawd_cd', code)
+              .gte('deal_ym', indexFrom)
+              .lte('deal_ym', to),
+          { order: PAGE_ORDER.dealDate, label: `지역 통계 조회 ${code}` },
+        ),
+      ),
+    )
+  ).flat();
 
   const recentPpp = new Map<string, number[]>();
   const byRegion = new Map<string, Trade[]>();

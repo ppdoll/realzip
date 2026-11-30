@@ -4,7 +4,7 @@ import { REGION_BY_CODE, regionLabel } from '@/data/regions';
 import { m22py } from '@/lib/area-bands';
 import { recentMonths } from '@/lib/months';
 import { storeMode } from '@/lib/store';
-import { fetchAllPaged, serverClient } from '@/lib/supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -54,7 +54,7 @@ async function ingestedCodes(): Promise<string[]> {
   if (cachedCodes && Date.now() - cachedCodes.at < 10 * 60 * 1000) return cachedCodes.codes;
   const rows = await fetchAllPaged<{ lawd_cd: string }>(
     () => serverClient().from('ingest_log').select('lawd_cd'),
-    { label: 'ingest_log 조회' },
+    { order: PAGE_ORDER.logKey, label: 'ingest_log 조회' },
   );
   const codes = [...new Set(rows.map((r) => r.lawd_cd))].filter((c) => REGION_BY_CODE.has(c)).sort();
   cachedCodes = { at: Date.now(), codes };

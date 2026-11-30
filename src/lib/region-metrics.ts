@@ -2,7 +2,7 @@ import { areaClusterer } from './area-bands';
 import { kaptMatcher } from './kapt-match';
 import { median, quantile } from './stats';
 import { recentMonths } from './months';
-import { fetchAllPaged, serverClient } from './supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from './supabase';
 
 /**
  * ────────────────────────────────────────────────────────────────────────
@@ -117,7 +117,7 @@ export async function regionTurnover(lawdCd: string): Promise<TurnoverInfo> {
           .eq('lawd_cd', lawdCd)
           .not('households', 'is', null)
           .gt('households', 0),
-      { label: 'apt_kapt 조회' },
+      { order: [{ column: 'kapt_code' }], label: 'apt_kapt 조회' },
     ),
     fetchAllPaged<{
       apt_seq: string;
@@ -133,7 +133,7 @@ export async function regionTurnover(lawdCd: string): Promise<TurnoverInfo> {
           .eq('lawd_cd', lawdCd)
           .eq('canceled', false)
           .gte('deal_ym', from12),
-      { label: 'apt_trade 조회' },
+      { order: PAGE_ORDER.dealDate, label: 'apt_trade 조회' },
     ),
   ]);
 
@@ -251,7 +251,7 @@ export async function regionJeonseRatios(lawdCd: string): Promise<JeonseRatioInf
           .eq('lawd_cd', lawdCd)
           .eq('canceled', false)
           .gte('deal_ym', from12),
-      { label: 'apt_trade 조회' },
+      { order: PAGE_ORDER.dealDate, label: 'apt_trade 조회' },
     ),
     fetchAllPaged<{ apt_nm: string; umd_nm: string; area: number; deposit: number }>(
       () =>
@@ -261,7 +261,7 @@ export async function regionJeonseRatios(lawdCd: string): Promise<JeonseRatioInf
           .eq('lawd_cd', lawdCd)
           .eq('monthly_rent', 0)
           .gte('deal_ym', from12),
-      { label: 'apt_rent 조회' },
+      { order: PAGE_ORDER.dealDate, label: 'apt_rent 조회' },
     ),
   ]);
 

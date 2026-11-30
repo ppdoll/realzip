@@ -6,7 +6,7 @@ import { recentMonths } from './months';
 import { loadRegionIndex, type RegionIndexRow } from './region-index';
 import { position, regionJeonseRatios, regionTurnover, valuesOf, type Positioned } from './region-metrics';
 import { findKapt } from './store-kapt';
-import { fetchAllPaged, serverClient } from './supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from './supabase';
 
 /**
  * ────────────────────────────────────────────────────────────────────────
@@ -99,7 +99,7 @@ export async function loadComplexPage(aptSeq: string): Promise<ComplexPageData |
         .eq('apt_seq', aptSeq)
         .eq('canceled', false)
         .order('deal_date', { ascending: false }),
-    { label: '단지 거래 조회', hardLimit: 20_000 },
+    { order: PAGE_ORDER.dealDate, label: '단지 거래 조회', hardLimit: 20_000 },
   );
   if (trades.length === 0) return null;
 
@@ -204,14 +204,15 @@ export async function tradedComplexes(
 ): Promise<{ aptSeq: string; deals: number; lastDeal: string }[]> {
   const minDeals = opts.minDeals ?? 1;
   const from12 = recentMonths(12)[0];
-  const rows = await fetchAllPaged<{ apt_seq: string; deal_date: string }>(
+  // 전국 단위라 키셋으로 읽는다 — 키셋 열(id)이 select 에 있어야 한다
+  const rows = await fetchAllPaged<{ id: string; apt_seq: string; deal_date: string }>(
     () =>
       serverClient()
         .from('apt_trade')
-        .select('apt_seq, deal_date')
+        .select('id, apt_seq, deal_date')
         .eq('canceled', false)
         .gte('deal_ym', from12),
-    { label: '단지 목록 조회', hardLimit: 600_000 },
+    { order: 'id', label: '단지 목록 조회', hardLimit: 600_000 },
   );
   const acc = new Map<string, { deals: number; lastDeal: string }>();
   for (const r of rows) {

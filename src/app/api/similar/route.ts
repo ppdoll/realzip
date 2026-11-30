@@ -11,7 +11,7 @@ import {
   type CandidateTrade,
 } from '@/lib/similar';
 import { storeMode } from '@/lib/store';
-import { fetchAllPaged, serverClient } from '@/lib/supabase';
+import { fetchAllPaged, PAGE_ORDER, serverClient } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -87,7 +87,7 @@ export async function GET(req: Request) {
           .lte('area', area * (1 + AREA_TOLERANCE))
           .gte('amount', Math.round(price * (1 - PRICE_TOLERANCE)))
           .lte('amount', Math.round(price * (1 + PRICE_TOLERANCE))),
-      { label: '유사 단지 후보 조회' },
+      { order: PAGE_ORDER.regionDealDate, label: '유사 단지 후보 조회' },
     );
 
     const candidates: CandidateTrade[] = rows.map((r) => ({

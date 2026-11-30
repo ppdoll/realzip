@@ -159,7 +159,7 @@ export async function findKapt(
   try {
     rows = await fetchAllPaged<Record<string, unknown>>(
       () => serverClient().from('apt_kapt').select('*').eq('lawd_cd', lawdCd),
-      { label: 'apt_kapt 조회', hardLimit: 5_000 },
+      { order: [{ column: 'kapt_code' }], label: 'apt_kapt 조회', hardLimit: 5_000 },
     );
   } catch (e) {
     throw wrapDbError('apt_kapt 조회 실패', e instanceof Error ? e.message : String(e));
@@ -172,7 +172,7 @@ export async function findKapt(
 export async function kaptCoverage(): Promise<{ lawdCd: string; complexes: number; at: string }[]> {
   const rows = await fetchAllPaged<{ lawd_cd: string; complexes: number; fetched_at: string }>(
     () => serverClient().from('kapt_ingest_log').select('lawd_cd, complexes, fetched_at'),
-    { label: 'kapt_ingest_log 조회' },
+    { order: [{ column: 'lawd_cd' }], label: 'kapt_ingest_log 조회' },
   );
   return rows
     .map((r) => ({ lawdCd: r.lawd_cd, complexes: Number(r.complexes), at: r.fetched_at }))
