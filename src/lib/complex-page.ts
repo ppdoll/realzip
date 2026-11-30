@@ -201,22 +201,30 @@ export async function loadComplexPage(aptSeq: string): Promise<ComplexPageData |
  */
 export async function tradedComplexes(
   opts: { minDeals?: number } = {},
-): Promise<{ aptSeq: string; deals: number }[]> {
+): Promise<{ aptSeq: string; deals: number; lastDeal: string }[]> {
   const minDeals = opts.minDeals ?? 1;
   const from12 = recentMonths(12)[0];
-  const rows = await fetchAllPaged<{ apt_seq: string }>(
+  const rows = await fetchAllPaged<{ apt_seq: string; deal_date: string }>(
     () =>
       serverClient()
         .from('apt_trade')
-        .select('apt_seq')
+        .select('apt_seq, deal_date')
         .eq('canceled', false)
         .gte('deal_ym', from12),
     { label: '단지 목록 조회', hardLimit: 600_000 },
   );
-  const count = new Map<string, number>();
-  for (const r of rows) count.set(r.apt_seq, (count.get(r.apt_seq) ?? 0) + 1);
-  return [...count.entries()]
-    .filter(([, n]) => n >= minDeals)
-    .map(([aptSeq, deals]) => ({ aptSeq, deals }))
+  const acc = new Map<string, { deals: number; lastDeal: string }>();
+  for (const r of rows) {
+    const a = acc.get(r.apt_seq);
+    if (a) {
+      a.deals += 1;
+      if (r.deal_date > a.lastDeal) a.lastDeal = r.deal_date;
+    } else {
+      acc.set(r.apt_seq, { deals: 1, lastDeal: r.deal_date });
+    }
+  }
+  return [...acc.entries()]
+    .filter(([, a]) => a.deals >= minDeals)
+    .map(([aptSeq, a]) => ({ aptSeq, deals: a.deals, lastDeal: a.lastDeal }))
     .sort((a, b) => b.deals - a.deals);
 }

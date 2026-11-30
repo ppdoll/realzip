@@ -57,10 +57,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'daily' as const,
         priority: 0.8,
       })),
-      ...complexes.map(({ aptSeq }) => ({
+      /*
+       * 단지 페이지의 lastModified 는 **그 단지의 마지막 거래일**이다.
+       *
+       * 전에는 모든 단지에 "오늘"을 찍었다. 사이트맵이 매일 다시 만들어지니 8,811곳
+       * 전부가 매일 "오늘 바뀜"으로 나갔고, 그 신호를 믿는 크롤러는 매일 전부 다시
+       * 긁었다 — 긁힐 때마다 오래된 페이지는 다시 만들어져 ISR 쓰기가 난다.
+       * 실제로는 단지 하나에 새 거래가 들어오는 간격이 중위 24일이다.
+       */
+      ...complexes.map(({ aptSeq, lastDeal }) => ({
         url: `${siteUrl}/apt/${encodeURIComponent(aptSeq)}`,
-        lastModified: now,
-        changeFrequency: 'weekly' as const,
+        lastModified: new Date(`${lastDeal}T00:00:00+09:00`),
+        changeFrequency: 'monthly' as const,
         priority: 0.6,
       })),
     ];
