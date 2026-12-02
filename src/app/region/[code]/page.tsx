@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AdTop } from '@/components/AdFit';
 import LongTermChart from '@/components/LongTermChart';
 import { krwShort } from '@/lib/format';
 import { ingestedRegions, loadRegionPage } from '@/lib/region-page';
@@ -104,6 +105,13 @@ export default async function RegionPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {/*
+        광고 — 본문 첫 카드(핵심 내용) 바로 아래. 검색으로 들어오는 사람이 실제로 도착하는
+        페이지인데 광고가 하나도 없었다. 앱 화면과 같은 자리 컴포넌트를 써서 폭에 따라
+        728×90 / 320×100 하나만 그리고, 높이를 미리 잡아 아래 내용이 밀리지 않는다.
+      */}
+      <AdTop />
 
       {d.longTerm.length >= 6 && (
         <div className="card">
