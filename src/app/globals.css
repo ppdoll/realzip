@@ -1373,7 +1373,7 @@ table.data tr.canceled td {
 }
 .adfit-banner {
   max-width: 728px;
-  margin: 0 auto 16px;
+  margin: 0 auto;
 }
 .adfit-rail {
   max-width: 160px;
@@ -1383,12 +1383,23 @@ table.data tr.canceled td {
 }
 .adfit-mobile {
   max-width: 320px;
-  margin: 16px auto 0;
+  margin: 0 auto;
 }
-/* 광고가 안 내려오면 여백도 남기지 않는다 */
-.adfit:empty,
-.adfit:has(> ins:not([id])) {
-  margin: 0;
+
+/*
+ * 검색창 아래 광고 자리 (AdTop). **높이를 처음부터 잡아 둔다** — 광고가 늦게 떠도 아래
+ * 목록이 밀리지 않게. 높이는 그 폭에서 그려지는 광고 크기와 같다(AdFit.tsx 의 1100 기준).
+ * 위아래 16px 은 카드 사이 간격(.card + .card)과 맞춘 것이다. 광고가 카드 사이에 끼면
+ * 그 규칙이 안 걸려서, 전에는 검색 카드에 딱 붙어 있었다.
+ */
+.ad-top {
+  margin: 16px 0;
+  min-height: 100px;
+}
+@media (min-width: 1100px) {
+  .ad-top {
+    min-height: 90px;
+  }
 }
 
 @media (max-width: 960px) {

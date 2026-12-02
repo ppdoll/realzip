@@ -5,7 +5,7 @@ import { REGION_BY_CODE, type Region } from '@/data/regions';
 import type { Complex, Estimate, IndexPoint, Trade } from '@/lib/types';
 import { krwShort, pyeong } from '@/lib/format';
 import EstimateCard from './EstimateCard';
-import AdFit from './AdFit';
+import AdFit, { AdTop } from './AdFit';
 import FactsCard, { type FactsResponse } from './FactsCard';
 import FindPanel from './FindPanel';
 import IndexChart from './IndexChart';
@@ -423,12 +423,12 @@ export default function AppShell({ sidoList }: { sidoList: { sido: string; regio
           )}
 
           {/*
-            가로 배너는 **검색창 바로 아래**에 둔다. 본문 끝에 뒀더니 조회 결과가
-            길어서 광고가 화면 밖으로 밀려났다. 여기 두면 조회 전후 모두 첫 화면에
-            남는다. 조건 검색 모드에서는 FindPanel 이 자기 필터 아래에 같은 자리를
-            그린다 (그쪽 검색창 아래여야 하므로).
+            가로 광고는 **검색창 바로 아래**에 둔다 — PC(728×90)도 폰(320×100)도 같은 자리다.
+            본문 끝에 뒀더니 조회 결과가 길어서 광고가 화면 밖으로 밀려났다(폰에서 단지
+            상세를 열면 8,233px). 조건 검색 모드에서는 FindPanel 이 자기 필터 아래에 같은
+            자리를 그린다 (그쪽 검색창 아래여야 하므로).
           */}
-          {mode === 'lookup' && <AdFit slot="banner" />}
+          {mode === 'lookup' && <AdTop />}
 
           {/* ── 단지 목록 ── */}
           {mode === 'lookup' && search && (
@@ -725,8 +725,6 @@ export default function AppShell({ sidoList }: { sidoList: { sido: string; regio
         </div>
       </div>
 
-      {/* 모바일 가로 광고 — 내용 끝. PC 에서는 아예 그리지 않는다 */}
-      <AdFit slot="mobile" />
     </div>
   );
 }

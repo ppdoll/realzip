@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import AdFit from './AdFit';
+import { AdTop } from './AdFit';
 import { AREA_BANDS, m22py, py2m2, roomsHint } from '@/lib/area-bands';
 import { krwShort, shortDate } from '@/lib/format';
 
@@ -523,8 +523,8 @@ export default function FindPanel({
         </ul>
       </div>
 
-      {/* 가로 배너 — 조건 검색에서도 검색창(필터) 바로 아래에 둔다 */}
-      <AdFit slot="banner" />
+      {/* 가로 광고 — 조건 검색에서도 검색창(필터) 바로 아래에 둔다 (AppShell 과 같은 자리) */}
+      <AdTop />
 
       {data && (
         <div className="card">
