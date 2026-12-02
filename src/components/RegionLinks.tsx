@@ -37,8 +37,14 @@ export default async function RegionLinks() {
             {g.sido} · {g.regions.length}곳
           </div>
           <div className="region-links">
+            {/*
+              미리 받기(prefetch)를 끈다. 지역 페이지는 미리 만들어 둔 정적 페이지라
+              Next.js 가 링크가 화면에 보이는 순간 데이터까지 통째로 받아 온다. 이 목록은
+              84개라 홈을 끝까지 내리기만 해도 요청 88건 · 930KB 가 나갔다(홈 HTML 은
+              10KB). 누르지도 않을 링크 값이다. 꺼도 누르면 그때 받아서 정상 이동한다.
+            */}
             {g.regions.map((r) => (
-              <Link key={r.code} href={`/region/${r.code}`}>
+              <Link key={r.code} href={`/region/${r.code}`} prefetch={false}>
                 {r.name}
               </Link>
             ))}

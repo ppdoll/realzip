@@ -10,6 +10,9 @@ import { cycleLabel, krDate, rollupBySido, type DailyReport } from '@/lib/report
  * 무엇을 뜻하고 **무엇을 뜻하지 않는지**를 적는다.
  *
  * 클라이언트 자바스크립트가 없다. 전부 서버에서 그려 정적 HTML 로 나간다.
+ *
+ * 지역 링크는 미리 받기(prefetch)를 끈다 — 지역 페이지는 정적이라 화면에 보이기만 해도
+ * 데이터까지 통째로 받아 온다. 홈 하단 지역 목록(RegionLinks)과 같은 이유다.
  */
 
 /** 평단가 순위에 몇 곳을 보여주나 */
@@ -207,7 +210,7 @@ export default function ReportView({
                 <tr key={r.lawdCd}>
                   <td>
                     <span className="muted tabular">{i + 1}. </span>
-                    <Link className="link" href={`/region/${r.lawdCd}`}>
+                    <Link className="link" href={`/region/${r.lawdCd}`} prefetch={false}>
                       {r.name}
                     </Link>
                     <span className="sub">{r.sido}</span>
@@ -255,7 +258,7 @@ export default function ReportView({
                 {[...up, ...down].map((r, i) => (
                   <tr key={`${r.lawdCd}-${i}`}>
                     <td>
-                      <Link className="link" href={`/region/${r.lawdCd}`}>
+                      <Link className="link" href={`/region/${r.lawdCd}`} prefetch={false}>
                         {r.name}
                       </Link>
                       <span className="sub">{r.sido}</span>
