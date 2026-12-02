@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AdTop } from '@/components/AdFit';
 import { krwShort } from '@/lib/format';
 import { cycleLabel, krDate, rollupBySido, type DailyReport } from '@/lib/report';
 
@@ -9,7 +10,8 @@ import { cycleLabel, krDate, rollupBySido, type DailyReport } from '@/lib/report
  * 않는다 — 개인화된 투자 조언이라 이 서비스가 하지 않기로 한 것이다. 대신 숫자가
  * 무엇을 뜻하고 **무엇을 뜻하지 않는지**를 적는다.
  *
- * 클라이언트 자바스크립트가 없다. 전부 서버에서 그려 정적 HTML 로 나간다.
+ * 본문은 전부 서버에서 그려 정적 HTML 로 나간다. 클라이언트에서 도는 건 광고 자리(AdTop)
+ * 하나뿐이다 — 화면 폭을 알아야 어떤 광고를 그릴지 정할 수 있어서다.
  *
  * 지역 링크는 미리 받기(prefetch)를 끈다 — 지역 페이지는 정적이라 화면에 보이기만 해도
  * 데이터까지 통째로 받아 온다. 홈 하단 지역 목록(RegionLinks)과 같은 이유다.
@@ -111,6 +113,12 @@ export default function ReportView({
           </div>
         </div>
       </div>
+
+      {/*
+        광고 — 본문 첫 카드(오늘의 숫자) 바로 아래. 단지·지역 페이지와 같은 자리 규칙이다.
+        /report 와 /report/[date] 가 이 본문을 같이 쓰므로 두 페이지에 모두 들어간다.
+      */}
+      <AdTop />
 
       {report.rates && report.rates.length > 0 && (
         <div className="card">
